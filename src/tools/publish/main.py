@@ -14,23 +14,23 @@ POSTPROCESSING_SCRIPTS = (
 )
 
 
-def find_processed_meetings(
-    processed_root: str | Path,
+def find_meetings_to_publish(
+    source_root: str | Path,
     start_year: int,
     start_month: int,
     end_year: int,
     end_month: int,
     meeting_filter: list[str] | None = None,
 ) -> list[Path]:
-    """Find existing processed meeting folders within the requested range."""
-    processed_root = Path(processed_root).resolve()
+    """Find existing meeting folders in a publish source within the requested range."""
+    source_root = Path(source_root).resolve()
     meetings = []
 
     for year in range(start_year, end_year + 1):
         first_month = start_month if year == start_year else 1
         last_month = end_month if year == end_year else 12
         for month in range(first_month, last_month + 1):
-            month_path = processed_root / str(year) / f"{month:02d}"
+            month_path = source_root / str(year) / f"{month:02d}"
             if not month_path.is_dir():
                 continue
 
@@ -47,18 +47,18 @@ def find_processed_meetings(
     return meetings
 
 
-def publish_processed_meetings(
-    processed_meetings: Iterable[str | Path],
-    processed_root: str | Path = "./data/processed",
-    meetings_root: str | Path = "./docs/meetings",
-    logs_location: str | Path = "./.logs",
+def publish_meetings(
+    meetings_to_publish: Iterable[str | Path],
+    source_root: str | Path = REPOSITORY_ROOT / "data" / "processed",
+    meetings_root: str | Path = REPOSITORY_ROOT / "docs" / "meetings",
+    logs_location: str | Path = REPOSITORY_ROOT / ".logs",
     republish_existing: bool = False,
 ) -> tuple[int, int]:
-    """Copy meetings processed during this run, then prepare the published archive."""
-    processed_root = Path(processed_root).resolve()
+    """Copy meeting files from the publish source, then prepare the published archive."""
+    source_root = Path(source_root).resolve()
     meetings_root = Path(meetings_root).resolve()
     logs_location = Path(logs_location).resolve()
-    meeting_paths = sorted({Path(path).resolve() for path in processed_meetings})
+    meeting_paths = sorted({Path(path).resolve() for path in meetings_to_publish})
     if not meeting_paths:
         return 0, 0
 
@@ -66,19 +66,19 @@ def publish_processed_meetings(
     unchanged = 0
     for source_meeting in meeting_paths:
         try:
-            relative_meeting = source_meeting.relative_to(processed_root)
+            relative_meeting = source_meeting.relative_to(source_root)
         except ValueError as error:
             raise ValueError(
-                f"Processed meeting is outside the processed root: {source_meeting}"
+                f"Source meeting is outside the publish source: {source_meeting}"
             ) from error
 
         if len(relative_meeting.parts) != 3:
             raise ValueError(
-                "Processed meetings must be under YEAR/MONTH/MEETING: "
+                "Source meetings must be under YEAR/MONTH/MEETING: "
                 f"{source_meeting}"
             )
         if not source_meeting.is_dir():
-            raise FileNotFoundError(f"Processed meeting folder not found: {source_meeting}")
+            raise FileNotFoundError(f"Source meeting folder not found: {source_meeting}")
 
         destination_meeting = meetings_root / relative_meeting
         for source_file in sorted(path for path in source_meeting.rglob("*") if path.is_file()):

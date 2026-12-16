@@ -132,16 +132,22 @@ Available options:
 - `--file-filter WORD [WORD ...]` includes documents whose displayed link text
   contains any of the given words, case-insensitively. The default is
   `agenda minutes`; pass `--file-filter` with no values to include all files.
+  It applies to download and processing, not to `--publish-only`.
 - `--download-location` sets where source PDFs and meeting metadata are saved
   (default: `./data/downloaded`).
 - `--output-location` sets where generated Markdown is saved (default:
   `./data/processed`).
+- `--publish-source-location` sets the meeting folders used as publishing input
+  (defaults to `--output-location`).
 - `--logs-location` sets where logs are saved (default: `./.logs`).
+- `--publish-only` publishes existing meeting folders with a `README.md` from
+  the publish source without downloading files or processing PDFs. Use
+  `--publish-source-location` to select a source other than the processed
+  output folder.
 - `--dont-download` processes files already in the download location without
   fetching new ones.
 - `--dont-process` downloads source files without converting PDFs to Markdown.
-- `--dont-publish` leaves processed Markdown in `data/processed/` without
-  copying it to the published archive, so you can review it before publishing.
+- `--dont-publish` skips the publishing stage.
 - Existing PDFs and generated Markdown are skipped by default, so repeated runs
   can pick up missing work without downloading or converting everything again.
 - `--redownload-existing` downloads matching PDFs again even when the local file
@@ -149,29 +155,30 @@ Available options:
 - `--reprocess-existing` regenerates Markdown even when the processed output
   already exists.
 - `--republish-existing` overwrites files already in the published archive with
-  files from the processed output and reruns publishing post-processing. Combine
-  it with `--reprocess-existing` to regenerate Markdown from the downloaded
-  PDFs before publishing. With `--dont-process`, it republishes existing
-  processed meeting folders in the selected date range (and optional meeting
-  filter) without reading downloads or regenerating Markdown.
+  files from the publish source and reruns publishing post-processing. Use it
+  with `--publish-only` to republish existing source folders without downloading
+  or processing.
 - `--delete-downloads-after-complete` removes the entire download location
   after the run; use with care if it contains files you want to keep.
 
 Docker Compose persists downloads in `data/downloaded/`, processed Markdown in
 `data/processed/`, and logs in `.logs/` on the host. Generated archive files
-are written to `docs/meetings/`. Review the changes under `docs/meetings/`
-before committing. Publishing normalizes meeting headings, regenerates archive
+are written to `docs/meetings/`, relative to the repository root regardless of
+the current directory. A normal run publishes only meetings processed in that
+run; `--publish-only` instead scans the selected source for meeting folders
+that contain `README.md`. Review the changes under `docs/meetings/` before
+committing. Publishing copies files from the publish source into the matching
+archive folders, then normalizes meeting headings, regenerates archive
 navigation READMEs, marks PDF page boundaries for Pagefind to ignore, and adds
 Pagefind metadata. These post-processing scripts run across the existing
 archive when new files are published. Files already present in the published
 archive are skipped during copying, even if their content differs; only missing
-files are copied from the processed output. Post-processing still normalizes
-the archive when new files are published. Unrelated archive files are not
-deleted. Tagging errors are written to `tagging_errors.log` in the configured
-logs directory. Meeting folders use the format `DD @ HH-MM - Meeting Name` so
+files are copied. Post-processing can adjust the published archive, but does
+not modify the publish source. Unrelated archive files are not deleted.
+Tagging errors are written to `tagging_errors.log` in the configured logs
+directory. Meeting folders use the format `DD @ HH-MM - Meeting Name` so
 meetings with the same title on the same day remain separate and sort by time.
-Use `--dont-publish` when you want to inspect or adjust processed output before
-publishing it.
+Use `--dont-publish` when you want to skip publishing for a run.
 
 Only files in `docs/` are included in the searchable site. Build locally with
 `mkdocs build`; the repository's GitHub Pages workflow builds and publishes

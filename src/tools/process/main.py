@@ -12,12 +12,12 @@ def process_meetings(
     meeting_filter: List[str] = None,
     file_filter: List[str] = None,
     download_location: str = "./data/downloaded",
-    output_location: str = "./data/processed",
+    process_output_location: str = "./data/processed",
     reprocess_existing: bool = False,
 ):
     """Process downloaded PDFs and return meeting folders written this run."""
     input_folder = os.path.abspath(download_location)
-    output_folder = os.path.abspath(output_location)
+    output_folder = os.path.abspath(process_output_location)
     meeting_processor = MeetingProcessor()
     os.makedirs(output_folder, exist_ok=True)
     processed_meetings = []
