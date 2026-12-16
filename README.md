@@ -135,15 +135,11 @@ Available options:
   It applies to download and processing, not to `--publish-only`.
 - `--download-location` sets where source PDFs and meeting metadata are saved
   (default: `./data/downloaded`).
-- `--output-location` sets where generated Markdown is saved (default:
+- `--process-output-location` sets where generated Markdown is saved (default:
   `./data/processed`).
-- `--publish-source-location` sets the meeting folders used as publishing input
-  (defaults to `--output-location`).
 - `--logs-location` sets where logs are saved (default: `./.logs`).
 - `--publish-only` publishes existing meeting folders with a `README.md` from
-  the publish source without downloading files or processing PDFs. Use
-  `--publish-source-location` to select a source other than the processed
-  output folder.
+  `--process-output-location` without downloading files or processing PDFs.
 - `--dont-download` processes files already in the download location without
   fetching new ones.
 - `--dont-process` downloads source files without converting PDFs to Markdown.
@@ -155,7 +151,7 @@ Available options:
 - `--reprocess-existing` regenerates Markdown even when the processed output
   already exists.
 - `--republish-existing` overwrites files already in the published archive with
-  files from the publish source and reruns publishing post-processing. Use it
+  files from the process output and reruns publishing post-processing. Use it
   with `--publish-only` to republish existing source folders without downloading
   or processing.
 - `--delete-downloads-after-complete` removes the entire download location
@@ -165,16 +161,16 @@ Docker Compose persists downloads in `data/downloaded/`, processed Markdown in
 `data/processed/`, and logs in `.logs/` on the host. Generated archive files
 are written to `docs/meetings/`, relative to the repository root regardless of
 the current directory. A normal run publishes only meetings processed in that
-run; `--publish-only` instead scans the selected source for meeting folders
-that contain `README.md`. Review the changes under `docs/meetings/` before
-committing. Publishing copies files from the publish source into the matching
-archive folders, then normalizes meeting headings, regenerates archive
+run; `--publish-only` instead scans `--process-output-location` for meeting
+folders that contain `README.md`. Review the changes under `docs/meetings/`
+before committing. Publishing copies files from the process output into the
+matching archive folders, then normalizes meeting headings, regenerates archive
 navigation READMEs, marks PDF page boundaries for Pagefind to ignore, and adds
 Pagefind metadata. These post-processing scripts run across the existing
 archive when new files are published. Files already present in the published
 archive are skipped during copying, even if their content differs; only missing
 files are copied. Post-processing can adjust the published archive, but does
-not modify the publish source. Unrelated archive files are not deleted.
+not modify the process output. Unrelated archive files are not deleted.
 Tagging errors are written to `tagging_errors.log` in the configured logs
 directory. Meeting folders use the format `DD @ HH-MM - Meeting Name` so
 meetings with the same title on the same day remain separate and sort by time.
