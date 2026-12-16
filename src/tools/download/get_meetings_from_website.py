@@ -62,4 +62,24 @@ def _get_public_meetings_from_html(
 
 def _get_calendar_html(response: str) -> str:
     parsed_response = json.loads(response)
-    return parsed_response[3]["data"]
+    if not isinstance(parsed_response, list):
+        raise ValueError("Calendar AJAX response must be a list of commands.")
+
+    for command in parsed_response:
+        if (
+            isinstance(command, dict)
+            and command.get("command") == "insert"
+            and isinstance(command.get("data"), str)
+            and command["data"].strip()
+        ):
+            return command["data"]
+
+    commands = [
+        command.get("command", "<unknown>")
+        for command in parsed_response
+        if isinstance(command, dict)
+    ]
+    raise ValueError(
+        "Calendar HTML was not found in the AJAX response. "
+        f"Received commands: {commands}"
+    )
