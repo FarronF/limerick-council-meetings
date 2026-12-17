@@ -16,4 +16,6 @@ data-pagefind-ignore: true
 
 * [21 @ 09 45   Monthly Meeting Of The Metropolitan District Of Limerick](21 @ 09-45 - Monthly Meeting of the Metropolitan District of Limerick/README.md)
 
+* [21 @ 15 00   Inaugural Meeting Of The Limerick Local Community Safety Partnership (Lcsp)](21 @ 15-00 - Inaugural Meeting of the Limerick Local Community Safety Partnership (LCSP)/README.md)
+
 * [28 @ 15 00   Full Meeting Of Limerick City And County Council](28 @ 15-00 - Full Meeting of Limerick City and County Council/README.md)

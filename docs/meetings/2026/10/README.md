@@ -23,3 +23,5 @@ data-pagefind-ignore: true
 * [22 @ 14 15   Meeting Of The Economic Development, Enterprise, Tourism And Planning Strategic Policy Committee](22 @ 14-15 - Meeting of the Economic Development, Enterprise, Tourism and Planning Strategic Policy Committee/README.md)
 
 * [27 @ 16 00   Meeting Of The Community, Leisure, Arts, Heritage And Culture Strategic Policy Committee](27 @ 16-00 - Meeting of the Community, Leisure, Arts, Heritage and Culture Strategic Policy Committee/README.md)
+
+* [30 @ 15 00   Special Meeting Of Limerick City And County Council](30 @ 15-00 - Special Meeting of Limerick City and County Council/README.md)
